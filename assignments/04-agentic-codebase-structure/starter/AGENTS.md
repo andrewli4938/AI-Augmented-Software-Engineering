@@ -21,9 +21,11 @@ uvicorn main:app --reload    # http://localhost:8000, API docs at /docs
 ## Things that are easy to get wrong
 
 - `GET /{code}` matches any single-segment path. Register new fixed single-segment GET
-  routes above it, or they will never be reached.
-- Codes are the row id in base62 (`encode`). The ids come from SQLite, so a code is only
-  known after the insert.
+  routes above it, or they will never be reached, and add their names to
+  `RESERVED_ALIASES` so nobody can claim them as an alias.
+- A code is either a custom alias or the row id in base62 (`encode`). Both share one
+  `UNIQUE` column, so an alias can already hold the next generated code. Keep the retry in
+  `shorten`.
 - `init_db()` uses `CREATE TABLE IF NOT EXISTS`. Changing that statement does not alter a
   `links.db` that already exists, so a new column needs a migration step too.
 

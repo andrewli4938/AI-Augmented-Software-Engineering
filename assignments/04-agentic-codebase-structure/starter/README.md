@@ -16,6 +16,10 @@ uvicorn main:app --reload    # http://localhost:8000  (docs at /docs)
 curl -X POST localhost:8000/shorten -H 'Content-Type: application/json' \
   -d '{"url":"https://example.com"}'
 # -> {"code":"b","short_url":"/b"}  then GET localhost:8000/<code> redirects
+
+curl -X POST localhost:8000/shorten -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com","alias":"my-link"}'
+# -> {"code":"my-link","short_url":"/my-link"}  (409 if the alias is taken)
 ```
 
 ## Files
