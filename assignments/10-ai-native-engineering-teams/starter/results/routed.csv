@@ -1,0 +1,190 @@
+task,input,model,fallback,latency_s,prompt_tokens,completion_tokens,cost_usd,expected,output
+easy,1,ollama/llama3.2:1b,False,0.28,47,2,0.0,positive,Positive
+easy,2,ollama/llama3.2:1b,False,0.35,49,3,0.0,negative,Negative.
+easy,3,ollama/llama3.2:1b,False,0.73,48,3,0.0,neutral,Negative.
+easy,4,ollama/llama3.2:1b,False,0.57,49,3,0.0,positive,Positive.
+easy,5,ollama/llama3.2:1b,False,0.59,47,2,0.0,negative,Negative
+easy,6,ollama/llama3.2:1b,False,0.75,51,3,0.0,neutral,Negative.
+easy,7,ollama/llama3.2:1b,False,0.36,50,2,0.0,positive,Positive
+easy,8,ollama/llama3.2:1b,False,0.3,50,3,0.0,negative,Negative.
+easy,9,ollama/llama3.2:1b,False,0.45,49,3,0.0,negative,Negative.
+easy,10,ollama/llama3.2:1b,False,0.58,50,3,0.0,neutral,Negative.
+hard,1,ollama/llama3.2:3b,False,36.71,52,200,0.0,empty list divides by zero,"## Bug Explanation
+
+The bug in this code is that it does not handle the case where the input list `xs` is empty. In Python, dividing by zero will raise a `ZeroDivisionError`. 
+
+When the input list is empty, `len(xs)` returns 0, and attempting to divide by zero results in an error.
+
+## Suggested Fix
+
+To fix this bug, we can add a simple check at the beginning of the function to return a specific value (e.g., 0 or None) when the input list is empty. Here's how you could modify the code:
+
+```python
+def avg(xs):
+    if not xs:  # Check if the list is empty
+        return 0  # Return 0 as the average of an empty list
+    return sum(xs) / len(xs)
+```
+
+Alternatively, you could raise a `ValueError` with a descriptive message to indicate that the input list cannot be empty:
+
+```python
+def avg(xs):"
+hard,2,ollama/llama3.2:3b,False,42.13,56,200,0.0,mutable default argument,"**Bug Explanation**
+
+The bug in this code is that it uses a mutable default argument (`items = []`) which can lead to unexpected behavior. In Python, default arguments are evaluated only once at the point of function definition in the defining scope. This means that if you use a mutable default argument and mutate it, you will and have mutated that object for all future calls to the function as well.
+
+In this specific case, when `add` is first called, `items` is initialized with an empty list. However, on subsequent calls to `add`, the same list reference is used, which means that each time a new item is appended to it, it affects the original list. This can lead to unexpected behavior and incorrect results.
+
+**Fix Suggestion**
+
+To fix this bug, you should use an immutable default argument or avoid using default arguments altogether. Here's how you can modify the function:
+
+```python
+def add(item):
+    items = []
+    items.append(item)
+    return items"
+hard,3,ollama/llama3.2:3b,False,29.61,49,200,0.0,"index out of range, needs len - 1","The bug in this code is that it attempts to access an index of the list `xs` that does not exist. In Python, lists are 0-indexed, meaning the first element is at index 0, the second element is at index 1, and so on.
+
+When you call `last(xs)`, it tries to return the last element of the list by accessing `xs[len(xs)]`. However, since lists in Python do not support negative indexing or out-of-range indices, this will result in an ""IndexError: list index out of range"" exception when the input list is empty.
+
+Here's a fixed version of the function:
+
+```python
+def last(xs):
+    if len(xs) == 0:
+        raise ValueError(""Cannot find last element in an empty list"")
+    return xs[-1]
+```
+
+In this fixed version, we first check if the list `xs` is empty. If it is, we raise a `ValueError` with a message"
+hard,4,ollama/llama3.2:3b,False,29.44,56,200,0.0,"list changed while iterating, skips items","**Bug Explanation**
+
+The bug in this code is that it modifies the list `xs` while iterating over it. This can lead to unpredictable behavior, as the iteration may skip or repeat elements.
+
+In Python, when you iterate over a list using a for loop, it creates an iterator object that generates one element at a time. If you modify the original list during iteration, the iterator becomes invalid and will not produce the expected results.
+
+**Fix Suggestion**
+
+To fix this bug, you can create a copy of the list before iterating over it:
+
+```python
+for x in xs[:]:
+    if x < 0:
+        xs.remove(x)
+```
+
+By using `xs[:]`, we create a new list that contains all elements from `xs`. This way, we avoid modifying the original list while iterating over it.
+
+Alternatively, you can use a different data structure, such as a set or a dictionary, which are designed to handle modifications during iteration. However, in this case, using"
+hard,5,ollama/llama3.2:3b,False,28.33,49,200,0.0,identity check instead of ==,"**Bug Explanation**
+
+The bug in this code snippet lies in its assumption about the data type of `user.name`. The condition `if user.name is 'admin'` will not work as expected if `user.name` contains any non-string values, such as an empty string (`''`), a list, or another object.
+
+In Python, the `is` operator checks for identity, not equality. It returns `True` if both variables point to the same object in memory, not if their values are equal. This means that even if `user.name` contains a non-string value, the condition will still evaluate to `False`, because it's comparing the type of the variable with the string `'admin'`.
+
+**Fix Suggestion**
+
+To fix this bug, you should use the `==` operator instead of `is`, which checks for equality:
+
+```python
+if user.name == 'admin': grant()
+```
+
+Alternatively, if you want to check if `user.name` is a"
+hard,6,ollama/llama3.2:3b,False,29.66,62,200,0.0,"late binding, all return 2","The bug in this code is that it's trying to use a list comprehension with a lambda function inside. The issue arises when you try to call the lambda functions using `f()`.
+
+In Python, when you define a variable like `fs = [lambda: i for i in range(3)]`, each lambda function is actually a separate function object, not a closure that captures the value of `i`. This means that when you iterate over the list and try to call each function using `f()`, it will always print 2, because the last iteration of the loop uses the last value of `i` (which is 2), and this value is captured by all lambda functions.
+
+Here's a corrected version of the code:
+
+```python
+fs = [lambda i: i for i in range(3)]
+print([f() for f in fs])
+```
+
+In this corrected version, each lambda function captures the current value of `i` using the `i` parameter."
+hard,7,ollama/llama3.2:3b,False,25.15,62,176,0.0,"missing return, gives None","The bug in this code is that it will always return `True` for even numbers and `False` for odd numbers. This is because the condition `n % 2 == 0` is evaluated as a boolean value, which is equivalent to `True`. So, when `n % 2 == 0`, the expression becomes `True True`, which evaluates to `True`.
+
+Here's the corrected code:
+
+```python
+def is_even(n):
+    if n % 2 == 0:
+        return True
+    else:
+        return False
+```
+
+Alternatively, you can use a more concise and Pythonic way to write this function using a conditional expression:
+
+```python
+def is_even(n):
+    return n % 2 == 0
+```
+
+This version of the function achieves the same result as the original code but in a single line."
+hard,8,ollama/llama3.2:3b,False,32.44,62,200,0.0,float equality,"The bug in this code is that it's using loose equality comparison (`==`) instead of strict equality comparison (`===` or `is`). 
+
+In JavaScript, the loose equality operator (`==`) performs type coercion and returns true even if the values are not exactly equal due to floating-point precision issues. This can lead to unexpected behavior.
+
+For example, in this case, `0.1 + 0.2` is approximately `0.3`, but it's not exactly equal to `0.3`. Therefore, the condition `total == 0.3` will be true even though `pay()` should only be called when `total` is exactly equal to `0.3`.
+
+To fix this bug, you can use strict equality comparison (`===`) instead:
+
+```javascript
+total = 0.1 + 0.2;
+if (total === 0.3) {
+    pay();
+}
+```
+
+Alternatively, you can also use the `Number.EPSILON`"
+hard,9,ollama/llama3.2:3b,False,33.42,50,200,0.0,bare except hides errors,"The Bug:
+
+The issue with this code is that it catches all exceptions, not just the specific exception that was raised when calling `save()`. This can make debugging more difficult because if an unexpected error occurs, it will be silently ignored.
+
+In Python, it's generally a good practice to catch specific exceptions instead of catching the general `Exception` class. This allows you to handle each type of exception differently and provides more informative error messages.
+
+Fix:
+
+```python
+try:
+    save()
+except Exception as e:  # Catch specific exceptions or a broad category (e.g., ValueError, TypeError)
+    print(f""An error occurred: {e}"")
+```
+
+In this fixed version:
+
+*   We catch the `Exception` class to ensure that all types of exceptions are caught.
+*   We use the `as e` syntax to assign the exception object to a variable named `e`.
+*   We print an informative message with the exception details.
+
+Alternatively, you can catch specific exceptions like this"
+hard,10,ollama/llama3.2:3b,False,44.76,55,200,0.0,SQL injection,"**Bug Explanation**
+
+The bug in this code is that it's vulnerable to SQL injection attacks. The `name` variable is directly inserted into the SQL query without any sanitization or escaping, which allows an attacker to inject malicious SQL code.
+
+For example, if an attacker enters a name like `' OR 1=1 --` , the query would become:
+```sql
+SELECT * FROM users WHERE name = '' OR 1=1 --'
+```
+This would return all rows from the `users` table, regardless of the actual `name` value.
+
+**Fix Suggestion**
+
+To fix this bug, use parameterized queries or prepared statements. Here's an example using Python and SQLite:
+
+```python
+import sqlite3
+
+# Create a connection to the database
+conn = sqlite3.connect('example.db')
+cursor = conn.cursor()
+
+# Define the query with a parameter
+query = ""SELECT * FROM users WHERE name = ?""
+
+# Execute the query with the name variable as a parameter"

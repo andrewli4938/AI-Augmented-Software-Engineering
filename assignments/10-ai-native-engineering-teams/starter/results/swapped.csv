@@ -1,0 +1,209 @@
+task,input,model,fallback,latency_s,prompt_tokens,completion_tokens,cost_usd,expected,output
+easy,1,ollama/llama3.2:3b,False,0.34,47,2,0.0,positive,Positive
+easy,2,ollama/llama3.2:3b,False,0.26,49,2,0.0,negative,Negative
+easy,3,ollama/llama3.2:3b,False,0.29,48,3,0.0,neutral,Neutral.
+easy,4,ollama/llama3.2:3b,False,0.33,49,2,0.0,positive,Positive
+easy,5,ollama/llama3.2:3b,False,0.31,47,2,0.0,negative,Negative
+easy,6,ollama/llama3.2:3b,False,0.83,51,3,0.0,neutral,Neutral.
+easy,7,ollama/llama3.2:3b,False,0.56,50,2,0.0,positive,Positive
+easy,8,ollama/llama3.2:3b,False,0.73,50,3,0.0,negative,Negative.
+easy,9,ollama/llama3.2:3b,False,0.65,49,3,0.0,negative,Negative.
+easy,10,ollama/llama3.2:3b,False,0.61,50,3,0.0,neutral,Neutral.
+hard,1,ollama/llama3.2:1b,False,15.91,52,200,0.0,empty list divides by zero,"The bug in this code is that it does not handle the case where `xs` is an empty list. In Python, when you try to divide by zero (i.e., when `len(xs)` is 0), a ZeroDivisionError is raised.
+
+Here's how you can fix the code:
+
+```python
+def avg(xs):
+    """"""
+    Calculate the average of a list of numbers.
+    
+    Args:
+        xs (list): A list of numbers.
+    
+    Returns:
+        float: The average of the numbers in the list.
+    
+    Raises:
+        ValueError: If the input list is empty.
+    """"""
+    if not xs:  # Check if the list is empty
+        raise ValueError(""Cannot calculate average of an empty list"")
+    return sum(xs) / len(xs)
+```
+
+In this fixed code, we first check if `xs` is empty. If it is, we raise a ValueError with a descriptive message. Otherwise, we proceed as before and calculate the"
+hard,2,ollama/llama3.2:1b,False,15.69,56,200,0.0,mutable default argument,"The bug in this code is that it does not handle the case where `item` is not an iterable (such as a string or list). When you try to append a non-iterable item to the list, Python will raise a TypeError.
+
+Here's how you can fix it:
+
+```python
+def add(item, items=[]):
+    if isinstance(item, iterables):  # Check if item is an iterable
+        items.append(item)
+    else:
+        items.append(item)  # If not, just append as before
+    return items
+
+# Example usage:
+print(add(1))  # Output: [1]
+print(add(""hello""))  # Output: ['hello']
+```
+
+In this fixed version, we added a check using `isinstance(item, iterables)` to see if the item is an iterable. If it is, we append it directly to the list; otherwise, we append it as before.
+
+Alternatively, you could also use the `extend()` method"
+hard,3,ollama/llama3.2:1b,False,12.6,49,200,0.0,"index out of range, needs len - 1","The bug in this code is that it's trying to access an index of `xs` that doesn't exist. The function `last` is supposed to return the last element of the list, but since lists are 0-indexed (i.e., the first element is at index 0), accessing `len(xs)` will raise an `IndexError`.
+
+Here's a suggested fix:
+
+```python
+def last(xs):
+    """"""
+    Returns the last element of a list.
+
+    Args:
+        xs: The input list.
+
+    Returns:
+        The last element of the list.
+    """"""
+    if not xs:  # Check if the list is empty
+        raise ValueError(""List is empty"")
+    return xs[-1]
+```
+
+In this fixed version, we use Python's indexing syntax (`xs[-1]`) to access the last element. This works because lists are zero-indexed, so `-1` refers to the last element.
+
+Alternatively, you could also use slicing to achieve"
+hard,4,ollama/llama3.2:1b,False,11.63,56,200,0.0,"list changed while iterating, skips items","The bug in this code is that it attempts to remove an element from the list `xs` while iterating over it using a for loop. This can lead to unexpected behavior, as the removal operation may not be atomic.
+
+In Python, when you use a for loop with indexing (like `for x in xs: ...`) and try to modify the list inside the loop, it can cause issues due to the way Python handles iteration and modification of lists.
+
+Here's what happens:
+
+1. The loop iterates over the elements of `xs`.
+2. For each element `x`, you check if it's less than 0.
+3. If `x` is less than 0, you remove it from `xs`.
+
+However, this removal operation may not be atomic, meaning that other threads or processes might see the list as modified before you've actually removed an element.
+
+To fix this bug, you can use a different approach:
+
+```python
+for x in xs:
+    if x <"
+hard,5,ollama/llama3.2:1b,False,14.26,49,193,0.0,identity check instead of ==,"The bug in this code is that it's trying to call the `grant()` function on an object with a property named `name`, but the syntax for accessing properties in Python is different from JavaScript.
+
+In Python, you would typically access attributes using dot notation (e.g., `user.name`), not bracket notation (e.g., `user['name']`). 
+
+Here's how you can fix it:
+
+```python
+if user.name == 'admin':  # Note the single equals sign for comparison
+    grant()
+```
+
+Alternatively, if you want to use a more Pythonic way of accessing attributes, you could do something like this:
+
+```python
+if hasattr(user, 'name') and user.name == 'admin':
+    grant()
+```
+
+This uses the `hasattr()` function to check if the object has an attribute named `name`, and then checks if that attribute is truthy (i.e., not `None` or empty)."
+hard,6,ollama/llama3.2:1b,False,14.66,62,200,0.0,"late binding, all return 2","The bug in this code is that it's trying to create an infinite loop. The `fs` list comprehension creates a function `f` for each element in the list `[i for i in range(3)]`. However, when you iterate over `fs`, you're calling these functions, which will keep creating new functions and never stop.
+
+The issue arises because the innermost function is not being called immediately. Instead, it's being created on the fly as a new function every time it's iterated over. This creates an infinite loop where each iteration calls the next function in the list, resulting in no output.
+
+Here's how you can fix this:
+
+```python
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+
+# Fixing the bug by calling the innermost function immediately
+for f in fs:
+    print(f())
+```
+
+In this fixed version, we're iterating over `fs` directly and calling each function immediately"
+hard,7,ollama/llama3.2:1b,False,13.14,62,191,0.0,"missing return, gives None","The bug in this code is that it's trying to assign `True` or `False` directly to an expression, which is not allowed in Python. The syntax for conditional expressions should be `condition ? value_if_true : value_if_false`.
+
+Here's the corrected code:
+
+```python
+def is_even(n):
+    return n % 2 == 0
+
+# Example usage:
+print(is_even(10))  # Output: True
+print(is_even(11))  # Output: False
+```
+
+Alternatively, you can also use a more Pythonic way to express the same logic:
+
+```python
+def is_even(n):
+    return n % 2 == 0
+
+# Example usage:
+print(is_even(10))  # Output: True
+print(is_even(11))  # Output: False
+```
+
+This version of the function does exactly the same thing as the original, but it's more concise and readable."
+hard,8,ollama/llama3.2:1b,False,13.76,62,200,0.0,float equality,"The bug in this code is that it attempts to assign a value (0.3) to `total` before checking if it's equal to the expected value (0.3). This will always result in `total` being assigned the value 0.1 + 0.2, which is not what we want.
+
+Here's the corrected code:
+
+```python
+# Define a function that simulates paying for something
+def pay(amount):
+    # Check if the amount to be paid is equal to 0.3
+    if amount == 0.3:
+        print(""Pay!"")
+
+# Test the function with an example
+amount = 0.1 + 0.2
+pay(amount)
+```
+
+In this corrected code, we define a `pay` function that takes an `amount` as input and checks if it's equal to 0.3. If it is, the function prints ""Pay!"". Otherwise, it does nothing.
+
+Alternatively, you could also use"
+hard,9,ollama/llama3.2:1b,False,13.32,50,200,0.0,bare except hides errors,"The bug in this code is that it will silently ignore any exceptions that occur during the `save()` function call. This means that if an exception occurs, the program will not terminate or display any error message.
+
+A potential issue with this approach is that it does not provide any useful information about what went wrong. If an exception occurs, it may be difficult to diagnose and fix the problem without additional context.
+
+Here's a suggested fix:
+
+```python
+def save():
+    try:
+        # Code that might raise an exception goes here
+        pass
+    except Exception as e:
+        print(f""An error occurred: {e}"")
+```
+
+In this revised version, if an exception occurs during the `save()` function call, it will be caught and a message indicating what went wrong will be printed to the console. This can help with debugging and provide more information about the issue.
+
+Alternatively, you could also consider using a `try`-`finally` block to ensure that any exceptions are properly"
+hard,10,ollama/llama3.2:1b,False,11.98,55,200,0.0,SQL injection,"The bug in this code is that it's using an f-string to concatenate strings with user input. In Python, when you use an f-string, it automatically escapes any special characters in the string, including single quotes.
+
+So, if `name` contains a single quote, it will be treated as a literal single quote and not as a character within the string. This can lead to unexpected behavior or errors.
+
+To fix this bug, you should use the `str.format()` method instead of an f-string:
+
+```python
+query = ""SELECT * FROM users WHERE name = '{}'"".format(name)
+```
+
+Alternatively, if you're using Python 3.6 or later, you can use the `f` string notation with the `replace()` method to replace any single quotes in the input string with a backslash followed by a single quote:
+
+```python
+query = ""SELECT * FROM users WHERE name = '{}'"".format(name.replace(""'"", ""\'""))
+```
+
+This way, the single quotes"

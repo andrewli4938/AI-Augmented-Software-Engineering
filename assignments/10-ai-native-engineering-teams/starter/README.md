@@ -1,22 +1,35 @@
-# Starter — LLM Gateway & Routing
+# LLM gateway and routing
 
-A skeleton with two LLM tasks (easy: sentiment, hard: bug-explanation) routed through one
-`call_model` choke point via **LiteLLM**. You fill in the routing and fallback.
+Two LLM tasks (easy: sentiment, hard: bug explanation) go through one function, `call_model`,
+using **LiteLLM**. It picks a model per task, falls back on errors and timeouts, and reports
+latency, tokens, and cost for every call.
 
 ## Setup
 ```bash
 pip install -r requirements.txt
-# set the keys your providers need, e.g.:
-export OPENAI_API_KEY=...
+ollama pull llama3.2:1b && ollama pull llama3.2:3b     # with `ollama serve` running
 python gateway_app.py
 ```
-Tip: point `EASY_MODEL` at a local **Ollama** model (`ollama/llama3.1:8b`) to keep the
-easy task's cost at $0.
 
-## Your job (in `gateway_app.py`)
-- `route()` — send the easy task to `EASY_MODEL`, the hard task to `HARD_MODEL`.
-- `call_model()` — fall back to `FALLBACK_MODEL` on error/timeout (guard against loops).
-- Measure latency + cost across 10 inputs per task and recommend a routing policy.
+The defaults run locally and need no key. Settings come from the environment:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `EASY_MODEL` | `ollama/llama3.2:1b` | Model for the easy task |
+| `HARD_MODEL` | `ollama/llama3.2:3b` | Model for the hard task |
+| `FALLBACK_MODEL` | same as `EASY_MODEL` | Used when the primary fails |
+| `GATEWAY_TIMEOUT_SECONDS` | `60` | Limit for each attempt |
+| `OPENAI_API_KEY`, ... | none | Needed only for hosted models. Never commit it. |
+
+## Test and measure
+```bash
+pytest                        # routing and fallback, no model needed
+python benchmark.py routed    # 10 inputs per task, written to results/routed.csv
+python benchmark.py swapped   # the same inputs with the models swapped
+```
 
 ## Files
-- `gateway_app.py` — the skeleton (two tasks + routing TODOs)
+- `gateway_app.py`: gateway, routing, and the two tasks
+- `test_gateway_app.py`: tests with a fake provider
+- `benchmark.py`, `results/`: the measurement and every recorded call
+- `writeup.md`: results and the recommended policy
