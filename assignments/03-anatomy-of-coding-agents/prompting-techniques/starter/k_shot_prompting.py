@@ -12,8 +12,31 @@ from ollama import chat
 MODEL = "llama3.1:8b"
 NUM_RUNS = 5
 
-# TODO: Fill this in! Include a few labeled examples (k-shot) in the system prompt.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """Classify the customer's message for an online store's support desk.
+Reply with exactly one label, in lowercase, and nothing else:
+billing, shipping, returns, technical, other
+
+billing: charges, invoices, payment methods
+shipping: delivery, tracking, late or lost packages
+returns: sending an item back, exchanges, refunds for returned items
+technical: problems with the website or app
+other: anything else
+
+Message: Why is there a fee on my invoice that I don't recognize?
+Label: billing
+
+Message: The tracking page hasn't updated since Monday.
+Label: shipping
+
+Message: These jeans don't fit. How do I exchange them?
+Label: returns
+
+Message: I can't log in. The page just goes blank.
+Label: technical
+
+Message: Do you have any job openings?
+Label: other
+"""
 
 CASES = [
     ("My card was charged twice for order 4412.", "billing"),

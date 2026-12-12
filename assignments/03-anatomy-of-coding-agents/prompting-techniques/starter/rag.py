@@ -7,6 +7,7 @@ Fill in YOUR_SYSTEM_PROMPT and YOUR_RETRIEVER.
 Run:  python rag.py
 """
 import os
+import re
 
 from ollama import chat
 
@@ -20,13 +21,36 @@ def load_chunks() -> list[str]:
         return [line.strip() for line in f if line.strip()]
 
 
-# TODO: return the subset of chunks relevant to `question` (simple keyword overlap is fine).
-def YOUR_RETRIEVER(question: str, chunks: list[str]) -> list[str]:
-    return []
+STOP_WORDS = set(
+    "a an and are at by can do does for from how i in is it long may me my of on or our the to "
+    "up we what when where which who why will with you your".split()
+)
 
 
-# TODO: Fill this in! Force the model to answer only from the provided context.
-YOUR_SYSTEM_PROMPT = ""
+def keywords(text: str) -> set[str]:
+    """Lowercase words without stop words, cut to 6 letters as a crude stemmer.
+
+    The cut makes "internationally" match "international" and "returned" match "returns".
+    """
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {w[:6].removesuffix("s") for w in words if w not in STOP_WORDS}
+
+
+def YOUR_RETRIEVER(question: str, chunks: list[str], k: int = 3) -> list[str]:
+    """Return up to k chunks that share a keyword with the question, best match first."""
+    wanted = keywords(question)
+    scored = [(len(wanted & keywords(chunk)), chunk) for chunk in chunks]
+    scored.sort(key=lambda pair: pair[0], reverse=True)  # stable: ties keep document order
+    return [chunk for score, chunk in scored[:k] if score > 0]
+
+
+YOUR_SYSTEM_PROMPT = """You answer customer questions for an online store.
+Use only the facts in the Context section of the message. Do not use outside knowledge, and do
+not guess. Answer in one or two sentences and keep specific numbers from the context.
+
+If the context is empty or does not contain the answer, reply with exactly this sentence:
+I'm sorry, I don't know. Please contact our support team.
+"""
 
 CASES = [
     ("How long do I have to return an item?", ["30 days"]),

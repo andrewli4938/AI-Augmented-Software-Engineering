@@ -20,17 +20,23 @@ def get_order_status(order_id: str) -> str:
     return FAKE_DB.get(order_id, "not found")
 
 
-# TODO: describe the tool so the model knows when and how to call it.
 TOOLS = [
     {
         "type": "function",
         "function": {
             "name": "get_order_status",
-            "description": "",  # TODO
+            "description": (
+                "Look up the current status of one customer order, such as whether it has "
+                "shipped and when it will arrive. Call this whenever the customer asks about "
+                "an order and gives its number."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "order_id": {"type": "string", "description": ""},  # TODO
+                    "order_id": {
+                        "type": "string",
+                        "description": "The order number, digits only, for example 1234.",
+                    },
                 },
                 "required": ["order_id"],
             },
@@ -38,8 +44,10 @@ TOOLS = [
     }
 ]
 
-# TODO: Fill this in! Tell the model to look up the order before answering.
-YOUR_SYSTEM_PROMPT = ""
+YOUR_SYSTEM_PROMPT = """You are a support assistant for an online store.
+You cannot see order information yourself. When a customer asks about an order and gives its
+number, call get_order_status with that number before you answer. Never guess a status.
+"""
 
 
 def run() -> bool:
