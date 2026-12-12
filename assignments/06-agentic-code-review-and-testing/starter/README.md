@@ -6,7 +6,7 @@ on branches, open PRs, and run an AI reviewer.
 ## Setup
 ```bash
 pip install -r requirements.txt
-pytest                      # 3 tests should pass
+pytest                      # all tests should pass
 uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 ```
 
@@ -19,9 +19,10 @@ ruff check --fix . && black .   # fix what can be fixed automatically
 Run `./check.sh` before every commit.
 
 ## Endpoints
-- `POST /habits` `{ "name": ... }`
+- `POST /habits` `{ "name": ... }`: the name is trimmed; a blank one returns 422
 - `GET /habits`
-- `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`
+- `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`: any other date format, or a date
+  that does not exist, returns 422
 - `GET /habits/{id}/checkins`
 
 ## Files

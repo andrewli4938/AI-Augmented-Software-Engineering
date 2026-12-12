@@ -52,10 +52,11 @@ class HabitIn(BaseModel):
 
     @field_validator("name")
     @classmethod
-    def name_not_blank(cls, value: str) -> str:
-        if not value.strip():
+    def clean_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
             raise ValueError("name must not be empty")
-        return value
+        return name
 
 
 class CheckinIn(BaseModel):
