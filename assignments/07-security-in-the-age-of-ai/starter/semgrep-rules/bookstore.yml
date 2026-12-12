@@ -1,0 +1,27 @@
+# Local rules for issues that `semgrep scan --config auto` does not report here without a login.
+rules:
+  - id: hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: Secret assigned from a string literal. Read it from the environment instead.
+    metadata: {category: security, cwe: "CWE-798: Use of Hard-coded Credentials"}
+    patterns:
+      - pattern: $NAME = "$VALUE"
+      - metavariable-regex: {metavariable: $NAME, regex: "(?i).*(api_?key|secret|token|password).*"}
+      - metavariable-regex: {metavariable: $VALUE, regex: ".{8,}"}
+
+  - id: vulnerable-requests-pin
+    languages: [generic]
+    severity: ERROR
+    message: This requests version has known vulnerabilities. Upgrade to 2.33.0 or newer.
+    metadata: {category: security, cwe: "CWE-1395: Dependency on Vulnerable Third-Party Component"}
+    paths: {include: ["requirements*.txt"]}
+    pattern-regex: '(?m)^requests==(1\.|2\.([0-9]|[12][0-9]|3[0-2])(\.|\s|$)).*'
+
+  - id: inner-html-write
+    languages: [generic]
+    severity: ERROR
+    message: innerHTML write can run script from user data. Use textContent.
+    metadata: {category: security, cwe: "CWE-79: Cross-site Scripting"}
+    paths: {include: ["*.html", "*.js"]}
+    pattern-regex: '\.innerHTML\s*\+?=(?!=)'
