@@ -10,6 +10,14 @@ pytest                      # 3 tests should pass
 uvicorn main:app --reload   # http://localhost:8000  (docs at /docs)
 ```
 
+## Guardrails
+```bash
+pip install -r requirements-dev.txt
+./check.sh                  # ruff, black --check, pytest; exits non-zero on any failure
+ruff check --fix . && black .   # fix what can be fixed automatically
+```
+Run `./check.sh` before every commit.
+
 ## Endpoints
 - `POST /habits` `{ "name": ... }`
 - `GET /habits`
