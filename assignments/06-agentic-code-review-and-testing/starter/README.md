@@ -23,7 +23,8 @@ Run `./check.sh` before every commit.
 - `GET /habits`
 - `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`
 - `GET /habits/{id}/checkins`
-- `GET /habits/{id}/streak` — consecutive days with a check-in, up to and including today
+- `GET /habits/{id}/streak`: `{ "habit_id": 1, "streak": 3 }`, the consecutive days with a
+  check-in, ending today. It is 0 until today is checked in. "Today" is the server's local date.
 
 ## Files
 - `main.py` — the app
