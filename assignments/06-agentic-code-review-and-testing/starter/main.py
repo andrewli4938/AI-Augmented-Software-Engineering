@@ -12,6 +12,7 @@ Test:
 
 import sqlite3
 from contextlib import closing
+from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -44,6 +45,11 @@ def init_db() -> None:
 
 
 init_db()
+
+
+def get_today() -> date:
+    """Server-local date; a separate function so tests can pin it."""
+    return date.today()
 
 
 class HabitIn(BaseModel):
@@ -87,3 +93,20 @@ def list_checkins(habit_id: int):
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
         ).fetchall()
     return [r["day"] for r in rows]
+
+
+@app.get("/habits/{habit_id}/streak")
+def get_streak(habit_id: int):
+    """Count consecutive checked-in days ending today; 0 if today has no check-in."""
+    with closing(get_db()) as conn:
+        habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()
+        if habit is None:
+            raise HTTPException(status_code=404, detail="unknown habit")
+        rows = conn.execute("SELECT day FROM checkins WHERE habit_id = ?", (habit_id,)).fetchall()
+    days = {r["day"] for r in rows}
+    streak = 0
+    current = get_today()
+    while current.isoformat() in days:
+        streak += 1
+        current -= timedelta(days=1)
+    return {"habit_id": habit_id, "streak": streak}
