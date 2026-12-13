@@ -1,8 +1,0 @@
-<% const full = event.yes_count >= event.capacity; %>
-<div class="count" data-count-for="<%= event.id %>">
-  <p>
-    <span><strong data-yes><%= event.yes_count %></strong> of <span data-capacity><%= event.capacity %></span> going</span>
-    <span class="full-badge" data-when-full <%= full ? '' : 'hidden' %>>Event full</span>
-  </p>
-  <progress value="<%= event.yes_count %>" max="<%= event.capacity %>" aria-label="Spots taken"></progress>
-</div>
