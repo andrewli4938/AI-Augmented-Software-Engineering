@@ -6,7 +6,7 @@ Create events and collect yes/no RSVPs, with a capacity limit per event. Generat
 Built with React, Vite, Tailwind and a [Supabase](https://supabase.com/) Postgres database.
 
 ## Prerequisites
-- Node.js 22.12 or newer
+- Node.js 24, or 22.13 and later 22.x
 - A Supabase project (the free plan is enough)
 
 ## Install
