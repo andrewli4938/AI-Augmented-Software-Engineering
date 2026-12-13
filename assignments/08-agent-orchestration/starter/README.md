@@ -13,7 +13,7 @@ uvicorn main:app --reload   # http://localhost:8000  (UI at /, docs at /docs)
 ## Endpoints
 - `GET /shopping-list?ids=1,2,3` — merged, de-duplicated ingredients
 - `POST /recipes` `{ "title": ..., "ingredients": [...], "tags": [...] }`
-- `GET /recipes`, `GET /recipes/{id}`
+- `GET /recipes` (optional `?tag=breakfast` filter), `GET /recipes/{id}`
 
 ## Parallel work with git worktrees
 ```bash
