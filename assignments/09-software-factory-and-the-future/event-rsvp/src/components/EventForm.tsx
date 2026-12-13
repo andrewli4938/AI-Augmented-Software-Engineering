@@ -32,7 +32,7 @@ function toFormValues(event: EventRow): FormValues {
   };
 }
 
-export function validateEvent(values: FormValues): Record<string, string> {
+function validateEvent(values: FormValues): Record<string, string> {
   const errors: Record<string, string> = {};
   if (!values.title.trim()) errors.title = 'Please give your event a title.';
   if (!values.startsAt) {
@@ -43,7 +43,7 @@ export function validateEvent(values: FormValues): Record<string, string> {
   if (!values.location.trim()) errors.location = 'Please add a location.';
   const cap = Number(values.capacity);
   if (!values.capacity.trim()) {
-    errors.capacity = 'Please set a capacity (0 is allowed).';
+    errors.capacity = 'Please set a capacity.';
   } else if (!Number.isInteger(cap) || cap < 1 || cap > 100000) {
     errors.capacity = 'Capacity must be a whole number between 1 and 100,000.';
   }
@@ -96,7 +96,11 @@ export default function EventForm({ event, onSaved, onCancel }: Props) {
 
     const { error } = await request;
     if (error) {
-      setFormError('Something went wrong while saving. Please try again.');
+      if (error.message === 'capacity_below_attendance') {
+        setErrors({ capacity: 'More people than that are already going. Please choose a higher number.' });
+      } else {
+        setFormError('Something went wrong while saving. Please try again.');
+      }
       setSaving(false);
       return;
     }

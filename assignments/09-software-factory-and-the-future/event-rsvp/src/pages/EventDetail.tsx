@@ -42,7 +42,7 @@ export default function EventDetail({ eventId, onBack, onDeleted }: Props) {
     setEvent(eventData);
     const { data: rsvpRows } = await supabase
       .from('rsvps')
-      .select('*')
+      .select('id, event_id, attendee_name, status, created_at')
       .eq('event_id', eventId)
       .order('created_at', { ascending: false });
     setRsvps(rsvpRows ?? []);
@@ -83,16 +83,17 @@ export default function EventDetail({ eventId, onBack, onDeleted }: Props) {
   const isFull = yesCount >= event.capacity;
 
   const handleRsvp = async (values: { name: string; email: string; status: 'yes' | 'no' }) => {
-    const { error: rsvpErr } = await supabase.from('rsvps').upsert(
-      {
-        event_id: event.id,
-        attendee_name: values.name,
-        attendee_email: values.email.toLowerCase(),
-        status: values.status,
-      },
-      { onConflict: 'event_id,attendee_email' }
-    );
+    const { error: rsvpErr } = await supabase.rpc('submit_rsvp', {
+      p_event_id: event.id,
+      p_name: values.name,
+      p_email: values.email,
+      p_status: values.status,
+    });
     if (rsvpErr) {
+      if (rsvpErr.message === 'event_full') {
+        await load();
+        throw new Error('Sorry, the last spot was just taken.');
+      }
       throw new Error('Your RSVP could not be saved. Please try again in a moment.');
     }
     await load();
@@ -225,10 +226,7 @@ export default function EventDetail({ eventId, onBack, onDeleted }: Props) {
               <ul className="mt-4 divide-y divide-stone-100">
                 {rsvps.map((r) => (
                   <li key={r.id} className="flex items-center justify-between py-3">
-                    <div>
-                      <p className="font-semibold text-stone-800">{r.attendee_name}</p>
-                      <p className="text-sm text-stone-500">{r.attendee_email}</p>
-                    </div>
+                    <p className="font-semibold text-stone-800">{r.attendee_name}</p>
                     <span
                       className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
                         r.status === 'yes' ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-200 text-stone-600'

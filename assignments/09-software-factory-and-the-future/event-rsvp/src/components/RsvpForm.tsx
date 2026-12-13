@@ -41,6 +41,28 @@ export default function RsvpForm({ eventFull, onSubmit }: Props) {
     }
   };
 
+  // Checked before eventFull: whoever takes the last spot should see their confirmation.
+  if (success) {
+    return (
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
+        <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+        <div>
+          <p className="font-semibold text-emerald-800">Your RSVP was saved!</p>
+          <p className="mt-0.5 text-sm text-emerald-700">
+            You can change your answer any time by using the same email.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSuccess(false)}
+            className="mt-2 text-sm font-semibold text-emerald-800 underline"
+          >
+            Change my answer
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (eventFull && status !== 'no') {
     return (
       <div className="space-y-5">
@@ -60,20 +82,6 @@ export default function RsvpForm({ eventFull, onSubmit }: Props) {
         >
           I can't attend
         </button>
-      </div>
-    );
-  }
-
-  if (success) {
-    return (
-      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3.5">
-        <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-        <div>
-          <p className="font-semibold text-emerald-800">Your RSVP was saved!</p>
-          <p className="mt-0.5 text-sm text-emerald-700">
-            You can update your answer any time by submitting the form again with the same email.
-          </p>
-        </div>
       </div>
     );
   }

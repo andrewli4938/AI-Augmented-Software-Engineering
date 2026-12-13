@@ -20,7 +20,6 @@ export type RsvpRow = {
   id: string;
   event_id: string;
   attendee_name: string;
-  attendee_email: string;
   status: 'yes' | 'no';
   created_at: string;
 };
