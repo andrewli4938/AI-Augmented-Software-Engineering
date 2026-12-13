@@ -28,7 +28,7 @@ def test_checkin_unknown_habit_404():
     assert r.status_code == 404
 
 
-@pytest.mark.parametrize("name", ["", "   ", "\t\n"])
+@pytest.mark.parametrize("name", ["", "   ", "\t\n", "\u200b"])
 def test_create_habit_rejects_blank_name(name):
     before = client.get("/habits").json()
     r = client.post("/habits", json={"name": name})
@@ -75,3 +75,14 @@ def test_checkin_accepts_leap_day():
     r = client.post(f"/habits/{hid}/checkin", json={"day": "2028-02-29"})
     assert r.status_code == 200
     assert r.json() == {"habit_id": hid, "day": "2028-02-29"}
+
+
+def test_create_habit_accepts_emoji_name():
+    assert client.post("/habits", json={"name": "🏃"}).status_code == 200
+
+
+def test_checkin_rejects_id_too_large_for_database():
+    r = client.post(f"/habits/{2**63}/checkin", json={"day": "2026-09-22"})
+    assert r.status_code == 422
+    assert client.get(f"/habits/{2**63}/checkins").status_code == 422
+    assert client.get(f"/habits/{2**63 - 1}/checkins").status_code == 200

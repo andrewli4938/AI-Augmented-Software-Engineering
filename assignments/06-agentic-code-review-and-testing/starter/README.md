@@ -19,7 +19,7 @@ ruff check --fix . && black .   # fix what can be fixed automatically
 Run `./check.sh` before every commit.
 
 ## Endpoints
-- `POST /habits` `{ "name": ... }`: the name is trimmed; a blank one returns 422
+- `POST /habits` `{ "name": ... }`: the name is trimmed; a blank or invisible one returns 422
 - `GET /habits`
 - `POST /habits/{id}/checkin` `{ "day": "2026-09-22" }`: any other date format, or a date
   that does not exist, returns 422

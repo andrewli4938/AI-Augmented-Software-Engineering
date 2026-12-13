@@ -13,12 +13,13 @@ Test:
 import sqlite3
 from contextlib import closing
 from datetime import date
-from pathlib import Path
+from pathlib import Path as FilePath
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path
 from pydantic import BaseModel, field_validator
 
-DB_PATH = Path(__file__).parent / "habits.db"
+DB_PATH = FilePath(__file__).parent / "habits.db"
 
 app = FastAPI(title="Habit Tracker")
 
@@ -47,6 +48,10 @@ def init_db() -> None:
 init_db()
 
 
+# SQLite integers are 64-bit; a larger id would otherwise crash the query.
+HabitId = Annotated[int, Path(le=2**63 - 1)]
+
+
 class HabitIn(BaseModel):
     name: str
 
@@ -54,7 +59,8 @@ class HabitIn(BaseModel):
     @classmethod
     def clean_name(cls, value: str) -> str:
         name = value.strip()
-        if not name:
+        # isprintable() is false for invisible characters such as a zero-width space.
+        if not any(ch.isprintable() and not ch.isspace() for ch in name):
             raise ValueError("name must not be empty")
         return name
 
@@ -93,7 +99,7 @@ def list_habits():
 
 
 @app.post("/habits/{habit_id}/checkin")
-def add_checkin(habit_id: int, checkin: CheckinIn):
+def add_checkin(habit_id: HabitId, checkin: CheckinIn):
     with closing(get_db()) as conn:
         habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()
         if habit is None:
@@ -104,7 +110,7 @@ def add_checkin(habit_id: int, checkin: CheckinIn):
 
 
 @app.get("/habits/{habit_id}/checkins")
-def list_checkins(habit_id: int):
+def list_checkins(habit_id: HabitId):
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT day FROM checkins WHERE habit_id = ? ORDER BY day", (habit_id,)
