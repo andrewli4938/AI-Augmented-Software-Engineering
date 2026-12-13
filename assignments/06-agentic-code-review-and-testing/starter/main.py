@@ -13,12 +13,13 @@ Test:
 import sqlite3
 from contextlib import closing
 from datetime import date, timedelta
-from pathlib import Path
+from pathlib import Path as FilePath
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path
 from pydantic import BaseModel
 
-DB_PATH = Path(__file__).parent / "habits.db"
+DB_PATH = FilePath(__file__).parent / "habits.db"
 
 app = FastAPI(title="Habit Tracker")
 
@@ -50,6 +51,10 @@ init_db()
 def get_today() -> date:
     """Server-local date; a separate function so tests can pin it."""
     return date.today()
+
+
+# SQLite integers are 64-bit; a larger id would otherwise crash the query.
+HabitId = Annotated[int, Path(le=2**63 - 1)]
 
 
 class HabitIn(BaseModel):
@@ -96,7 +101,7 @@ def list_checkins(habit_id: int):
 
 
 @app.get("/habits/{habit_id}/streak")
-def get_streak(habit_id: int):
+def get_streak(habit_id: HabitId):
     """Count consecutive checked-in days ending today; 0 if today has no check-in."""
     with closing(get_db()) as conn:
         habit = conn.execute("SELECT id FROM habits WHERE id = ?", (habit_id,)).fetchone()

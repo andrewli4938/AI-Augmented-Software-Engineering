@@ -65,3 +65,8 @@ def test_streak_unknown_habit_404():
     r = client.get("/habits/99999/streak")
     assert r.status_code == 404
     assert r.json()["detail"] == "unknown habit"
+
+
+def test_streak_rejects_id_too_large_for_database():
+    assert client.get(f"/habits/{2**63}/streak").status_code == 422
+    assert client.get(f"/habits/{2**63 - 1}/streak").status_code == 404
