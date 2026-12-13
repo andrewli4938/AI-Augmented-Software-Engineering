@@ -6,7 +6,7 @@ agents and a generator–critic loop.
 ## Setup
 ```bash
 pip install -r requirements.txt
-pytest                      # 3 tests should pass
+pytest                      # 45 tests should pass
 uvicorn main:app --reload   # http://localhost:8000  (UI at /, docs at /docs)
 ```
 
@@ -14,7 +14,7 @@ uvicorn main:app --reload   # http://localhost:8000  (UI at /, docs at /docs)
 - `GET /shopping-list?ids=1,2,3` — merged, de-duplicated ingredients
 - `POST /recipes` `{ "title": ..., "ingredients": [...], "tags": [...] }`
 - `GET /recipes` (optional `?tag=breakfast` filter), `GET /recipes/{id}`
-- `GET /recipes/{id}/scaled?factor=2` — recipe with quantities scaled (one leading amount or range per ingredient, `.` as decimal point; anything else is returned as is and also listed in `unscaled`)
+- `GET /recipes/{id}/scaled?factor=2` — recipe with quantities scaled (whole or decimal amounts, like `200 g flour`, `1.5 cups milk` or `3 eggs`; anything else, including fractions, ranges and notes, is returned as is and also listed in `unscaled`)
 
 ## Parallel work with git worktrees
 ```bash
