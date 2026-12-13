@@ -6,8 +6,8 @@ Andrew Li. Implementation agent: Claude Code. AI reviewer: CodeRabbit.
 
 | Task (`docs/TASKS.md`) | PR | Feature commit | Fixes after review |
 |---|---|---|---|
-| 2. Validation | [#439](https://github.com/scottyUX/AI-Augmented-Software-Engineering/pull/439) | `d948b53` | `a30f141` |
-| 1. Streak | [#440](https://github.com/scottyUX/AI-Augmented-Software-Engineering/pull/440) | `fb0a0cf` | `429c6c7` |
+| 2. Validation | [#439](https://github.com/scottyUX/AI-Augmented-Software-Engineering/pull/439) | `d948b53` | `a30f141`, `05fe26e` |
+| 1. Streak | [#440](https://github.com/scottyUX/AI-Augmented-Software-Engineering/pull/440) | `fb0a0cf` | `429c6c7`, `e0cafbd` |
 
 Each was a one-shot prompt: "Implement task 2 (Validation) from docs/TASKS.md with tests. Run
 ./check.sh until it passes. Do not commit." The streak prompt was the same with task 1.
@@ -32,9 +32,11 @@ The script is run by hand. Nothing runs it automatically on a PR yet.
 The starter code was not formatted with black, so both agents reformatted it along with their
 feature. I moved that into its own commit (`8a0f2bd`) to keep the feature diffs readable.
 
-## Review before the PRs
+## Review comments
 
-This pass over each diff was done with Claude Code, not by hand.
+Both passes were done with Claude Code. Andrew did not do a separate line-by-line review by hand.
+
+### First pass, before the PRs
 
 **Validation**
 - Blank names were rejected, but `"  Read  "` was stored with its spaces. Fixed, with a test.
@@ -48,33 +50,45 @@ This pass over each diff was done with Claude Code, not by hand.
   not changed.
 - A malformed day such as `2026-9-2` never counts. The validation PR prevents new ones.
 
-### Andrew's own line-by-line review
+### Second pass, after CodeRabbit
 
-_Not added yet._
+This pass sent unusual requests to the running endpoints as well as reading the diff.
+
+| PR | Request | Result | Outcome |
+|---|---|---|---|
+| #440 | `GET /habits/100000000000000000000/streak` | 500 error | Fixed: 422, with a test |
+| #439 | The same id on the check-in routes | 500 error, already in the starter | Fixed: 422, with a test |
+| #439 | A habit named with one zero-width space | Saved, though it looks blank | Fixed: 422, with a test |
+| #439 | A 100,000-character name | Saved | Left alone: the task sets no limit |
+| #439 | A check-in for 2999, or two on one day | Both saved | Left alone: the streak ignores both |
+| #440 | An unknown habit | Streak returns 404, `/checkins` returns `[]` | Left alone: `/checkins` came with the starter |
+
+The new tests fail on the code CodeRabbit reviewed and pass now.
 
 ## Comparison with CodeRabbit
 
-| PR | Pre-PR review | CodeRabbit |
-|---|---|---|
-| #439 | 2 fixes, 1 check that was already handled | "No actionable comments" |
-| #440 | 1 fix, 2 limits noted | "No actionable comments" |
+| PR | First pass | CodeRabbit | Second pass |
+|---|---|---|---|
+| #439 | 2 fixes | "No actionable comments" | 2 fixes, 2 notes |
+| #440 | 1 fix, 2 limits noted | "No actionable comments" | 1 fix, 1 note |
 
-CodeRabbit reviewed the PRs after the fixes above were in, so it had no chance to find those
-problems. This comparison cannot show whether it would have.
+This compares two AI reviewers rather than a person and an AI. CodeRabbit saw the code after the first
+pass, so only the second pass is a fair comparison: those problems were there when it reviewed.
 
 **Where CodeRabbit was better:** it summarized each PR accurately without being prompted. For #440
 it described the 404, the backward count, and which cases the tests cover, and it noted that the
 SQL reformatting did not change behavior. That is useful to someone opening the PR cold.
 
-**Where it was worse:** it raised no concern about the time zone limit in #440, which is the
-weakest part of that design. The PR description already states it, so it may have been treated as
-known. It also hit a rate limit on #440, and the review only ran after I asked again an hour later.
+**Where it was worse:** it missed a request that crashes the new streak endpoint, and a blank-looking name
+that gets past the new validation, which is what that PR was meant to stop. It also did not mention the
+time zone limit in #440, though the PR description already did. It hit a rate limit on #440, and the
+review only ran after being asked again an hour later.
 
 ## What you learned
 
-The guardrails and the reviews caught different things. `check.sh` passed on code that stored
-untrimmed names, because no test covered that case, while formatting and unused imports never
-needed a reviewer. A clean AI review told me less than I expected: "no actionable comments" does
-not say what was checked. I would trust an AI review to summarize a change and give a second look,
-but not to approve it alone. Next time I would open the PR before fixing anything, so that both
-reviews see the same code.
+The guardrails and the reviews caught different things. `check.sh` passed on code that stored untrimmed
+names and crashed on a huge id, because no test covered those cases, while formatting and unused imports
+never needed a reviewer. A clean AI review meant less than it seemed to: "no actionable comments" came back
+on code that still had a crash in it. What found the crash was running the code with strange input, not
+reading it again. I would trust an AI review to summarize a change and give a second look, but not to
+approve it alone.
