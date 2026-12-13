@@ -67,6 +67,25 @@ def index():
     return FileResponse(BASE / "static" / "index.html")
 
 
+@app.get("/shopping-list")
+def shopping_list(ids: str):
+    try:
+        recipe_ids = [int(part) for part in ids.split(",")]
+    except ValueError:
+        raise HTTPException(status_code=422, detail="ids must be comma-separated integers")
+    merged: dict[str, str] = {}  # normalized name -> first spelling seen
+    for recipe_id in recipe_ids:
+        try:
+            recipe = get_recipe(recipe_id)
+        except OverflowError:  # larger than SQLite's 64-bit integers
+            raise HTTPException(status_code=404, detail="unknown recipe")
+        for ingredient in recipe["ingredients"]:
+            name = ingredient.strip()
+            if name:
+                merged.setdefault(name.casefold(), name)
+    return list(merged.values())
+
+
 @app.post("/recipes")
 def create_recipe(recipe: RecipeIn):
     with closing(get_db()) as conn:
