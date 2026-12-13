@@ -49,7 +49,8 @@ To start over with no data, stop the server and delete the `data/` folder.
 - **Editing capacity:** it can't be set below the number of people already going.
 - **Live counts:** open pages refresh their counts every 3 seconds.
 - **Times:** shown exactly as entered, with no timezone conversion. The server's clock
-  decides whether an event is listed as upcoming or past. Past events still accept RSVPs.
+  decides whether an event is listed as upcoming or past. RSVPs close when an event starts.
+- **Cross-site forms:** changes submitted from another website are refused with a 403.
 
 ## Limitations
 

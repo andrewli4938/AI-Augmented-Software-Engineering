@@ -33,6 +33,8 @@ function localNow() {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
+const isPast = (event) => event.starts_at < localNow();
+
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 
 export function createApp(store) {
@@ -53,6 +55,18 @@ export function createApp(store) {
     next();
   });
   app.use(express.static(path.join(ROOT, 'public')));
+  // Browsers say where a form was submitted from. Refuse forms on other sites, which could
+  // otherwise edit or delete events through a visitor's browser.
+  app.use((req, res, next) => {
+    const site = req.get('Sec-Fetch-Site');
+    if (req.method === 'POST' && site && site !== 'same-origin' && site !== 'none') {
+      return res.status(403).render('error', {
+        title: 'Request blocked',
+        message: 'That form was sent from another website. Open the event here and try again.',
+      });
+    }
+    next();
+  });
   app.use(express.urlencoded({ extended: false }));
 
   const notFound = (res) =>
@@ -62,7 +76,13 @@ export function createApp(store) {
     });
 
   const renderEvent = (res, event, { values = {}, errors = {} } = {}) =>
-    res.render('event', { event, rsvps: store.listRsvps(event.id), values, errors });
+    res.render('event', {
+      event,
+      past: isPast(event),
+      rsvps: store.listRsvps(event.id),
+      values,
+      errors,
+    });
 
   // Loads req.event for every /events/:id route.
   app.param('id', (req, res, next, id) => {
@@ -73,10 +93,9 @@ export function createApp(store) {
 
   app.get('/', (req, res) => {
     const events = store.listEvents();
-    const now = localNow();
     res.render('index', {
-      upcoming: events.filter((event) => event.starts_at >= now),
-      past: events.filter((event) => event.starts_at < now).reverse(),
+      upcoming: events.filter((event) => !isPast(event)),
+      past: events.filter(isPast).reverse(),
     });
   });
 
@@ -135,6 +154,8 @@ export function createApp(store) {
 
   app.post('/events/:id/rsvps', (req, res) => {
     const { id } = req.event;
+    // The page hides the form for a past event; its message explains why.
+    if (isPast(req.event)) return renderEvent(res.status(409), req.event);
     const { values, errors } = parseRsvp(req.body);
     if (hasErrors(errors)) {
       return renderEvent(res.status(422), req.event, { values, errors });

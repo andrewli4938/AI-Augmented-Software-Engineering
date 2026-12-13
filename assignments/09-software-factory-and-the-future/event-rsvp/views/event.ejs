@@ -43,6 +43,9 @@
     <h2 id="rsvp-heading">RSVP</h2>
     <%- include('partials/count', { event }) %>
 
+    <% if (past) { %>
+    <p class="hint">This event has already started, so RSVPs are closed.</p>
+    <% } else { %>
     <form method="post" action="/events/<%= event.id %>/rsvps" data-rsvp-form>
       <% if (Object.keys(errors).length) { %>
         <p class="form-error" role="alert"><%= errors.status && full ? errors.status : 'Your RSVP wasn’t sent. Fix the highlighted fields and try again.' %></p>
@@ -73,6 +76,7 @@
       <button class="button">Send RSVP</button>
       <p class="hint">Changed your mind? Reply again with the same email to update your answer.</p>
     </form>
+    <% } %>
   </aside>
 </div>
 <%- include('partials/footer') %>

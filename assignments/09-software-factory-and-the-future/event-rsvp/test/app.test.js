@@ -180,3 +180,27 @@ test('data survives closing and reopening the database', () => {
     fs.rmSync(dir, { recursive: true });
   }
 });
+
+test('an event that has started does not accept RSVPs', async () => {
+  const id = await createEvent({ startsAt: '2020-01-01T10:00' });
+  const res = await rsvp(id, 'late@example.com');
+  assert.equal(res.status, 409);
+  const page = await res.text();
+  assert.match(page, /RSVPs are closed/);
+  assert.doesNotMatch(page, /data-rsvp-form/);
+  assert.equal(store.listRsvps(id).length, 0);
+});
+
+test('refuses forms submitted from another site', async () => {
+  const id = await createEvent();
+  const send = (site) =>
+    fetch(`${base}/events/${id}/delete`, {
+      method: 'POST',
+      headers: { 'Sec-Fetch-Site': site },
+      redirect: 'manual',
+    });
+  for (const site of ['cross-site', 'same-site']) assert.equal((await send(site)).status, 403);
+  assert.ok(store.getEvent(id));
+  assert.equal((await send('same-origin')).status, 303);
+  assert.equal(store.getEvent(id), undefined);
+});
