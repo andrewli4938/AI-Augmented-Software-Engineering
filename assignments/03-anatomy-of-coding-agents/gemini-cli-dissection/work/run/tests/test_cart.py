@@ -43,14 +43,14 @@ def test_invalid_code_raises():
 def test_total_includes_tax():
     cart = Cart()
     cart.add_item("TEE")
-    assert cart.total() == 2160  # 2000 + 8% tax
+    assert cart.total() == 2759  # 2000 + 8% tax + $5.99 shipping
 
 
 def test_percent_discount():
     cart = Cart()
     cart.add_item("MUG", 2)
     cart.apply_code("SAVE10")
-    assert cart.total() == 2333  # (2400 - 10%) + 8% tax
+    assert cart.total() == 2932  # ((2400 - 10%) + 8% tax) + $5.99 shipping
 
 
 def test_fixed_discount_applied_before_tax():
@@ -58,4 +58,31 @@ def test_fixed_discount_applied_before_tax():
     cart.add_item("TEE")
     cart.add_item("TEE")
     cart.apply_code("TENOFF")
-    assert cart.total() == 3240  # (4000 - 1000) + 8% tax
+    assert cart.total() == 3839  # ((4000 - 1000) + 8% tax) + $5.99 shipping
+
+
+def test_shipping_fee_applied():
+    cart = Cart()
+    cart.add_item("MUG")  # 1200 (< 5000 threshold)
+    assert cart.total() == 1895  # (1200 + 8% tax) + 599 shipping
+
+
+def test_free_shipping_threshold():
+    cart = Cart()
+    cart.add_item("TEE", 3)  # 6000 (>= 5000 threshold)
+    assert cart.total() == 6480  # (6000 + 8% tax) + 0 shipping
+
+
+def test_free_shipping_via_discount():
+    cart = Cart()
+    cart.add_item("TEE", 3)  # 6000
+    cart.apply_code("SAVE10")  # 5400 (>= 5000 threshold)
+    assert cart.total() == 5832  # (5400 + 8% tax) + 0 shipping
+
+
+def test_shipping_applies_if_discount_drops_below_threshold():
+    cart = Cart()
+    cart.add_item("TEE", 2)  # 4000
+    cart.add_item("CAP", 1)  # 1500 -> 5500
+    cart.apply_code("SAVE25")  # 5500 - 25% = 4125 (< 5000 threshold)
+    assert cart.total() == 5054  # (4125 + 8% tax) + 599 shipping

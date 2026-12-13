@@ -31,8 +31,23 @@ def apply_tax(amount_cents: int) -> int:
     return round(amount_cents * (1 + TAX_RATE))
 
 
+def calculate_shipping(subtotal_cents: int, code: str | None = None) -> int:
+    """Return shipping fee in cents.
+    Flat $5.99 (599 cents). Free if subtotal after discount, before tax is $50.00 (5000 cents) or more.
+    Empty cart pays no shipping.
+    """
+    if subtotal_cents == 0:
+        return 0
+    discounted = apply_discount(subtotal_cents, code)
+    if discounted >= 5000:
+        return 0
+    return 599
+
+
 def final_total(subtotal_cents: int, code: str | None = None) -> int:
-    """Total the customer pays for a given subtotal and optional discount code."""
-    # Discount is applied before tax, per store policy.
-    taxed = apply_tax(subtotal_cents)
-    return apply_discount(taxed, code)
+    """Total the customer pays for a given subtotal and optional discount code, including shipping."""
+    # Discount is applied before tax, per store policy. Shipping is not taxed.
+    discounted = apply_discount(subtotal_cents, code)
+    taxed = apply_tax(discounted)
+    shipping = calculate_shipping(subtotal_cents, code)
+    return taxed + shipping
