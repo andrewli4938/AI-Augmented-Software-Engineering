@@ -21,7 +21,7 @@ plus "Create it in the current directory."
 | Persistent storage | Yes, SQLite |
 
 The generator could not start the server in its sandbox, and it said so. It had only run its 11 tests.
-I ran the app with `npm start`, sent it requests with `curl`, and checked the event page in Chrome.
+The app was then run with `npm start`, tested with `curl` requests, and its event page checked in Chrome.
 
 The first commit on this branch is the app exactly as generated, so the next one shows only the fixes.
 
