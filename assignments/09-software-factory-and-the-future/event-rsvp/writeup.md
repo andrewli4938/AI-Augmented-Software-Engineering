@@ -4,9 +4,8 @@ Andrew Li. Generator: bolt.new. Review and fixes: Claude Code, by hand rather th
 
 ## Prompts and iterations
 
-_To be confirmed by Andrew: the exact prompts sent to Bolt, and how many._
-
-The starting point is the spec in [`starter/PROMPT.md`](../starter/PROMPT.md).
+One prompt, with no follow-ups: the app spec in [`starter/PROMPT.md`](../starter/PROMPT.md). All later fixes were
+made in the code, not by re-prompting Bolt.
 
 ## What Bolt got right
 
