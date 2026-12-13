@@ -14,6 +14,7 @@ uvicorn main:app --reload   # http://localhost:8000  (UI at /, docs at /docs)
 - `GET /shopping-list?ids=1,2,3` — merged, de-duplicated ingredients
 - `POST /recipes` `{ "title": ..., "ingredients": [...], "tags": [...] }`
 - `GET /recipes` (optional `?tag=breakfast` filter), `GET /recipes/{id}`
+- `GET /recipes/{id}/scaled?factor=2` — recipe with quantities scaled (one leading amount or range per ingredient, `.` as decimal point; anything else is returned as is and also listed in `unscaled`)
 
 ## Parallel work with git worktrees
 ```bash
