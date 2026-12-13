@@ -1,16 +1,16 @@
 # Week 3 writeup: the support-desk assistant
 
-> **Model used for these results: `llama3.2:3b`, not `llama3.1:8b`.** The files still name
-> `llama3.1:8b`, as the assignment requires, but that model did not fit in memory on an 8 GB Mac.
-> The checks ran through a small wrapper that only changed the model name and memory settings. They
-> still need one run on the 8B model.
+> **Results below are from `llama3.1:8b`.** That model does not fit in memory on an 8 GB Mac, so the
+> prompts were written against `llama3.2:3b` and the final files were then run, unchanged, on
+> `llama3.1:8b` in [GitHub Actions](https://github.com/andrewli4938/AI-Augmented-Software-Engineering/actions/runs/49171600065).
+> They passed the first time.
 
 | Technique | Starter (empty prompt) | Final prompt |
 |---|---|---|
 | K-shot | 0/4 | 4/4 |
 | Chain of thought | 0/3 | 3/3, plus 6/6 extra cases |
 | Tool calling | pass | pass |
-| RAG | 3/3, but with invented facts | 3/3, grounded in the help center |
+| RAG | 2/3 | 3/3, grounded in the help center |
 
 ## 1. K-shot: `k_shot_prompting.py`
 
@@ -44,7 +44,7 @@ Label: other
 ```
 
 **Input:** `I want to send the shoes back for a refund.`
-**Output:** `returns` (the starter gave a long list of return instructions)
+**Output:** `returns` (the starter replied with a long list of questions about the order)
 
 **What I learned:** the model could already tell the topics apart. The examples mainly taught it the
 output format, which is what the check needs. None of them repeat a graded message.
@@ -77,15 +77,14 @@ DECISION: NO
 **Output**
 
 ```text
-1. Time: 10 days is less than or equal to 30. PASS
-2. Condition: unused, so it is unused. PASS
-3. Sale type: not final sale, so it is not a final-sale item. PASS
-
+1. Time: 10 days is not more than 30. PASS
+2. Condition: unused, so it is as expected. PASS
+3. Sale type: not final sale. PASS
 DECISION: YES
 ```
 
 **What I learned:** steps only help if they all point the same way. The first version asked "is it a
-final-sale item?", the model correctly answered "NO", and then counted that as a failed check and
+final-sale item?", the 3B model correctly answered "NO", and then counted that as a failed check and
 refused a valid refund. The written reasoning is what made the mistake visible. Changing every check
 to PASS or FAIL fixed it. Six more orders, including exactly 30 and 31 days, were also correct.
 
@@ -135,9 +134,10 @@ returns the best three. Words are cut to six letters so that "internationally" m
 **Output:** `I'm sorry, I don't know. Please contact our support team.`
 
 **What I learned:** passing a check is not the same as being right. With no prompt and no context, the
-starter also scored 3/3, because it answered "we offer worldwide shipping to over 220 countries". The
-check only looks for the word "international", and the number is invented. Retrieval and the rule to
-use only the context are what made the answer true.
+starter still passed two of three checks on the 8B model. Asked how long returns take, it said the policy
+"varies depending on the store", which passed without answering the question. The 3B model passed the
+shipping check by inventing "over 220 countries". Retrieval, and the rule to use only the context, are what
+made the answers true.
 
 ## Closing: what I learned
 
