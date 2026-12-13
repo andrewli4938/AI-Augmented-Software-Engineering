@@ -1,0 +1,50 @@
+<%
+  const heading = event ? 'Edit event' : 'Create event';
+  const invalid = (field) => errors[field] ? `aria-invalid="true" aria-describedby="${field}-error"` : '';
+%>
+<%- include('partials/header', { title: heading }) %>
+<a class="back" href="<%= event ? `/events/${event.id}` : '/' %>"><%= event ? event.title : 'All events' %></a>
+<h1><%= heading %></h1>
+
+<form class="panel event-form" method="post" action="<%= event ? `/events/${event.id}` : '/events' %>">
+  <% if (Object.keys(errors).length) { %>
+    <p class="form-error" role="alert">The event wasn’t saved. Fix the highlighted fields and try again.</p>
+  <% } %>
+
+  <div class="field">
+    <label for="title">Title</label>
+    <input id="title" name="title" required maxlength="<%= LIMITS.title %>" value="<%= values.title %>" <%- invalid('title') %>>
+    <%- include('partials/field-error', { errors, field: 'title' }) %>
+  </div>
+
+  <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="5" required maxlength="<%= LIMITS.description %>" <%- invalid('description') %>><%= values.description %></textarea>
+    <%- include('partials/field-error', { errors, field: 'description' }) %>
+  </div>
+
+  <div class="field">
+    <label for="location">Location</label>
+    <input id="location" name="location" required maxlength="<%= LIMITS.location %>" value="<%= values.location %>" <%- invalid('location') %>>
+    <%- include('partials/field-error', { errors, field: 'location' }) %>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="startsAt">Date and time</label>
+      <input id="startsAt" name="startsAt" type="datetime-local" max="9999-12-31T23:59" required value="<%= values.startsAt %>" <%- invalid('startsAt') %>>
+      <%- include('partials/field-error', { errors, field: 'startsAt' }) %>
+    </div>
+    <div class="field">
+      <label for="capacity">Capacity</label>
+      <input id="capacity" name="capacity" type="number" min="1" max="<%= LIMITS.capacity %>" step="1" required value="<%= values.capacity %>" <%- invalid('capacity') %>>
+      <%- include('partials/field-error', { errors, field: 'capacity' }) %>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="button"><%= event ? 'Save changes' : 'Create event' %></button>
+    <a class="button secondary" href="<%= event ? `/events/${event.id}` : '/' %>">Cancel</a>
+  </div>
+</form>
+<%- include('partials/footer') %>

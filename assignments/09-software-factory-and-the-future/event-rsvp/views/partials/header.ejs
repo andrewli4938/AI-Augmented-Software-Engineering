@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Event RSVP</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">Event RSVP</a>
+      <a class="button" href="/events/new">Create event</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <% if (notice) { %><p class="notice" role="status"><%= notice %></p><% } %>
