@@ -135,7 +135,8 @@ returns the best three. Words are cut to six letters so that "internationally" m
 
 **What I learned:** passing a check is not the same as being right. With no prompt and no context, the
 starter still passed two of three checks on the 8B model. Asked how long returns take, it said the policy
-"varies depending on the store", which passed without answering the question. The 3B model passed the
+"varies depending on the store or website". That is not this store's policy, but it passed because the
+check only looks for "30 days" somewhere in the reply. The 3B model passed the
 shipping check by inventing "over 220 countries". Retrieval, and the rule to use only the context, are what
 made the answers true.
 
